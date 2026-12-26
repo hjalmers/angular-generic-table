@@ -37,7 +37,8 @@ const mapToSchema = z
 
 const transformSchema = z
   .object({
-    pipe: z.any().describe('Angular pipe class/type to apply to the cell value (runtime reference).'),
+    // Explicitly optional: a pipe class cannot be expressed in JSON, so its absence is not an error.
+    pipe: z.any().optional().describe('Angular pipe class/type to apply to the cell value (runtime reference).'),
     args: z.array(z.any()).optional().describe('Arguments passed to the pipe.'),
   })
   .describe('Apply an Angular pipe to the cell value.');
@@ -60,15 +61,15 @@ export const tableColumnSchema = z
     // Runtime-only fields tolerated but not validated.
     headerTemplateRef: z.any().optional(),
     headerComponent: z.any().optional(),
-    headerComponentInputs: z.record(z.any()).optional(),
+    headerComponentInputs: z.record(z.string(), z.any()).optional(),
     templateRef: z.any().optional(),
     component: z.any().optional(),
-    componentInputs: z.record(z.any()).optional(),
+    componentInputs: z.record(z.string(), z.any()).optional(),
   })
   .describe('Per-column configuration (TableColumn).');
 
 const footerColumnSchema = z
-  .record(z.union([z.boolean(), z.number(), z.string()]))
+  .record(z.string(), z.union([z.boolean(), z.number(), z.string()]))
   .describe(
     'Per-column footer calculations. Keys are "sum" | "avg" | "count" | "max" | "min" (CalcFunc allowed at runtime).',
   );
@@ -91,8 +92,11 @@ export const tableConfigSchema = z
       .optional()
       .describe('Make row and/or column headers sticky. Default: { row: false, column: false }.'),
     class: z.string().optional().describe('CSS class(es) on the table element. Default: "table".'),
-    columns: z.record(tableColumnSchema).optional().describe('Column config keyed by row property name.'),
-    rows: z.record(tableColumnSchema).optional().describe('Row config keyed by row property name (transpose mode).'),
+    columns: z.record(z.string(), tableColumnSchema).optional().describe('Column config keyed by row property name.'),
+    rows: z
+      .record(z.string(), tableColumnSchema)
+      .optional()
+      .describe('Row config keyed by row property name (transpose mode).'),
     pagination: z
       .object({
         length: z
@@ -115,10 +119,13 @@ export const tableConfigSchema = z
     footer: z
       .object({
         headers: z
-          .record(z.union([z.string(), z.boolean()]))
+          .record(z.string(), z.union([z.string(), z.boolean()]))
           .optional()
           .describe('Footer header labels per calculation.'),
-        columns: z.record(footerColumnSchema).optional().describe('Footer calculations keyed by row property name.'),
+        columns: z
+          .record(z.string(), footerColumnSchema)
+          .optional()
+          .describe('Footer calculations keyed by row property name.'),
         rowOrder: z.array(z.string()).optional().describe('Order of footer calculation rows.'),
         emptyContent: z.string().optional().describe('Content for empty footer cells.'),
       })
