@@ -6,18 +6,21 @@
     "core": {
       "projectType": "library",
       "root": "projects/core",
-      "sourceRoot": "projects/core/src",
+      "sourceRoot": "projects/core",
       "prefix": "angular-generic-table",
       "architect": {
         "build": {
-          "builder": "@angular/build:ng-packagr",
+          "builder": "@angular/build:library",
           "options": {
             "tsConfig": "projects/core/tsconfig.lib.json",
-            "project": "projects/core/ng-package.json"
+            "outputPath": "dist/core"
           },
           "configurations": {
             "production": {
               "tsConfig": "projects/core/tsconfig.lib.prod.json"
+            },
+            "development": {
+              "compilationMode": "full"
             }
           }
         },
@@ -27,10 +30,7 @@
         "lint": {
           "builder": "@angular-eslint/builder:lint",
           "options": {
-            "lintFilePatterns": [
-              "projects/core/src/**/*.ts",
-              "projects/core/src/**/*.html"
-            ]
+            "lintFilePatterns": ["projects/core/src/**/*.ts", "projects/core/src/**/*.html"]
           }
         }
       }
@@ -101,10 +101,7 @@
         "lint": {
           "builder": "@angular-eslint/builder:lint",
           "options": {
-            "lintFilePatterns": [
-              "projects/docs/src/**/*.ts",
-              "projects/docs/src/**/*.html"
-            ]
+            "lintFilePatterns": ["projects/docs/src/**/*.ts", "projects/docs/src/**/*.html"]
           }
         }
       }
