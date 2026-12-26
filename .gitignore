@@ -8,7 +8,7 @@
 /bazel-out
 
 # dependencies
-/node_modules
+node_modules/
 
 # MCP server (tools/mcp-server) build output & deps
 /tools/mcp-server/dist

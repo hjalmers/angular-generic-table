@@ -13,7 +13,7 @@ Plus a standalone (non-Angular) Node package:
 
 ## Tech stack
 
-- Angular 21, RxJS 7, TypeScript 5.9, Bootstrap 5
+- Angular 22, RxJS 7, TypeScript 6.0, Bootstrap 5
 - Signals throughout (input, output, computed, linkedSignal, effect)
 - OnPush change detection everywhere (including root AppComponent)
 - Control flow syntax (@if, @for, @switch, @let)
