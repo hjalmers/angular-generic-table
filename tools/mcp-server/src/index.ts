@@ -13,7 +13,6 @@
 import { McpServer } from '@modelcontextprotocol/sdk/server/mcp.js';
 import { StdioServerTransport } from '@modelcontextprotocol/sdk/server/stdio.js';
 import { z } from 'zod';
-import { zodToJsonSchema } from 'zod-to-json-schema';
 
 import { tableConfigSchema } from './schema.js';
 import { API_REFERENCE_MARKDOWN } from './api-reference.js';
@@ -41,7 +40,7 @@ export function createServer(): McpServer {
         {
           uri: uri.href,
           mimeType: 'application/json',
-          text: JSON.stringify(zodToJsonSchema(tableConfigSchema, 'TableConfig'), null, 2),
+          text: JSON.stringify(z.toJSONSchema(tableConfigSchema, { target: 'draft-7' }), null, 2),
         },
       ],
     }),
@@ -71,7 +70,7 @@ export function createServer(): McpServer {
         'Columns get capitalized headers, sequential order, sorting enabled, and search enabled for string columns.',
       inputSchema: {
         sampleData: z
-          .array(z.record(z.unknown()))
+          .array(z.record(z.string(), z.unknown()))
           .optional()
           .describe('Sample rows; field names and types are inferred from these.'),
         fields: z
@@ -125,7 +124,7 @@ export function createServer(): McpServer {
       title: 'Validate TableConfig',
       description: 'Validate a TableConfig object against the schema and return errors plus suggestions.',
       inputSchema: {
-        config: z.record(z.unknown()).describe('The TableConfig object to validate.'),
+        config: z.record(z.string(), z.unknown()).describe('The TableConfig object to validate.'),
       },
     },
     async (args) => {

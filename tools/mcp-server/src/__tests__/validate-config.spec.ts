@@ -39,4 +39,9 @@ describe('validateTableConfig', () => {
     });
     expect(result.suggestions.some((s) => s.includes('"median"'))).toBe(true);
   });
+
+  it('accepts a transform without a pipe, since pipes only exist at runtime', () => {
+    const result = validateTableConfig({ columns: { name: { transform: { args: ['short'] } } } });
+    expect(result.valid).toBe(true);
+  });
 });

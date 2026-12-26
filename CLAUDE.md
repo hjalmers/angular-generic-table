@@ -13,7 +13,7 @@ Plus a standalone (non-Angular) Node package:
 
 ## Tech stack
 
-- Angular 21, RxJS 7, TypeScript 5.9, Bootstrap 5
+- Angular 22, RxJS 7, TypeScript 6.0, Bootstrap 5
 - Signals throughout (input, output, computed, linkedSignal, effect)
 - OnPush change detection everywhere (including root AppComponent)
 - Control flow syntax (@if, @for, @switch, @let)
@@ -22,7 +22,7 @@ Plus a standalone (non-Angular) Node package:
 ## Commands
 
 ```bash
-nvm use 22                                    # requires Node >=22.14 (semantic-release 25)
+nvm use 22                                    # requires Node >=22.23.5 (commitizen 6)
 npm run build                                 # build core library (ng-packagr)
 npm run build:docs                            # build docs app
 npm test                                      # run vitest (core library)
@@ -68,7 +68,7 @@ tools/mcp-server/
 
 ## Testing
 
-- **Runner**: Vitest 4 with `@analogjs/vite-plugin-angular`
+- **Runner**: Vitest 5 with `@analogjs/vite-plugin-angular`
 - **Config**: `projects/core/vite.config.mts`
 - **Setup**: `projects/core/src/test-setup.ts` exports `initTestBed()` — call it at the top of any spec file that uses `TestBed`
 - **Pattern**: pure function tests need no setup; component tests import `initTestBed` from `../../test-setup`
