@@ -1,4 +1,4 @@
-import { test, expect } from '@playwright/test';
+import { test, expect, RARE_COUNT, RARE_LAST_NAME } from './fixtures';
 
 test.describe('Simple table', () => {
   test.beforeEach(async ({ page }) => {
@@ -44,27 +44,22 @@ test.describe('Sorting', () => {
 test.describe('Pagination', () => {
   test.beforeEach(async ({ page }) => {
     await page.goto('/pagination');
-    // Wait for HTTP data to load
-    await page.waitForSelector('tbody tr');
+    // Wait for actual data rows (not the loading skeleton)
+    await page.waitForSelector('tr[id^="tableRow_"]');
   });
 
   test('shows paginated rows', async ({ page }) => {
-    const rows = page.locator('tbody tr');
-    const count = await rows.count();
     // Default page length is 10
-    expect(count).toBeLessThanOrEqual(10);
+    await expect(page.locator('tbody tr')).toHaveCount(10);
   });
 
   test('changes page when clicking pagination link', async ({ page }) => {
-    const pagination = page.locator('.gt-pagination');
-    // Wait for pagination to appear (needs > 1 page of data)
-    if ((await pagination.count()) === 0) return;
-
-    const firstCellBefore = await page.locator('tbody tr:first-child td:first-child').textContent();
-    await pagination.locator('button').nth(1).click();
-    await expect(page.locator('tbody tr')).toHaveCount(await page.locator('tbody tr').count());
-    const firstCellAfter = await page.locator('tbody tr:first-child td:first-child').textContent();
-    expect(firstCellAfter).not.toBe(firstCellBefore);
+    const firstCell = page.locator('tbody tr:first-child td:first-child');
+    const before = await firstCell.innerText();
+    await page.locator('.gt-pagination button', { hasText: /^\s*2\s*$/ }).click();
+    await expect(page.locator('.gt-pagination li.active')).toHaveText('2');
+    await expect(firstCell).not.toHaveText(before);
+    await expect(page.locator('tbody tr')).toHaveCount(10);
   });
 
   test('updates rows when page size changes', async ({ page }) => {
@@ -81,15 +76,14 @@ test.describe('Pagination', () => {
 test.describe('Search', () => {
   test.beforeEach(async ({ page }) => {
     await page.goto('/pagination');
-    await page.waitForSelector('tbody tr');
+    await page.waitForSelector('tr[id^="tableRow_"]');
   });
 
   test('filters rows by search term', async ({ page }) => {
-    const rowsBefore = await page.locator('tbody tr').count();
-    const input = page.locator('#search_input');
-    await input.click();
-    await input.pressSequentially('male', { delay: 50 });
-    await expect(page.locator('tbody tr')).not.toHaveCount(rowsBefore, { timeout: 5000 });
+    const rows = page.locator('tbody tr');
+    await page.locator('#search_input').fill(RARE_LAST_NAME);
+    await expect(rows).toHaveCount(RARE_COUNT);
+    await expect(rows.filter({ hasText: RARE_LAST_NAME })).toHaveCount(RARE_COUNT);
   });
 
   test('highlights matched text', async ({ page }) => {
@@ -159,19 +153,23 @@ test.describe('Keyboard navigation', () => {
 test.describe('Server-side pagination', () => {
   test.beforeEach(async ({ page }) => {
     await page.goto('/lazy-loading');
+    // Wait for actual data rows (not the loading skeleton)
+    await page.waitForSelector('tr[id^="tableRow_"]');
   });
 
-  test('shows loading state then data', async ({ page }) => {
-    // Should eventually show data rows
-    await page.waitForSelector('tbody tr', { timeout: 10_000 });
-    const rows = page.locator('tbody tr');
-    expect(await rows.count()).toBeGreaterThan(0);
+  test('shows data from the server', async ({ page }) => {
+    await expect(page.locator('tbody tr')).toHaveCount(10);
   });
 
-  test('shows pagination controls', async ({ page }) => {
-    await page.waitForSelector('tbody tr', { timeout: 10_000 });
+  test('requests the next page from the server', async ({ page }) => {
     const pagination = page.locator('.gt-pagination');
     await expect(pagination).toBeVisible();
+
+    const request = page.waitForRequest((req) => new URL(req.url()).searchParams.get('page') === '2');
+    await pagination.locator('button', { hasText: /^\s*2\s*$/ }).click();
+    await request;
+    // Sorted by id, so page two starts at record 11
+    await expect(page.locator('tbody tr:first-child td:first-child')).toHaveText('11');
   });
 });
 
@@ -179,7 +177,7 @@ test.describe('Navigation', () => {
   test('sidebar shows all example links', async ({ page }) => {
     await page.goto('/');
     const navLinks = page.locator('nav .nav-link');
-    await expect(navLinks).toHaveCount(16);
+    await expect(navLinks).toHaveCount(17);
   });
 
   test('active link is highlighted', async ({ page }) => {

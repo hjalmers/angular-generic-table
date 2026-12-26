@@ -5,7 +5,7 @@
 Angular library (`@angular-generic-table/core`) providing a configurable table component with sorting, pagination, search/highlighting, row selection, keyboard navigation, and footer calculations.
 
 Two workspace projects:
-- **`core`** (`projects/core/`) — the library, built with ng-packagr
+- **`core`** (`projects/core/`) — the library, built with `@angular/build:library`
 - **`docs`** (`projects/docs/`) — standalone Angular app with example components (replaces Storybook)
 
 Plus a standalone (non-Angular) Node package:
@@ -23,7 +23,7 @@ Plus a standalone (non-Angular) Node package:
 
 ```bash
 nvm use 22                                    # requires Node >=22.23.5 (commitizen 6)
-npm run build                                 # build core library (ng-packagr)
+npm run build                                 # build core library (@angular/build:library)
 npm run build:docs                            # build docs app
 npm test                                      # run vitest (core library)
 ng serve docs                                 # serve docs app locally
@@ -73,6 +73,7 @@ tools/mcp-server/
 - **Setup**: `projects/core/src/test-setup.ts` exports `initTestBed()` — call it at the top of any spec file that uses `TestBed`
 - **Pattern**: pure function tests need no setup; component tests import `initTestBed` from `../../test-setup`
 - **Run**: `npm test` or `cd projects/core && npx vitest run`
+- **e2e**: `npm run e2e` (Playwright, serves the docs app). Import `test` from `e2e/fixtures.ts`, which mocks the external API used by the examples
 
 ## Key architecture notes
 
