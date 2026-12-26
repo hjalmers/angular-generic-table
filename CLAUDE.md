@@ -73,6 +73,7 @@ tools/mcp-server/
 - **Setup**: `projects/core/src/test-setup.ts` exports `initTestBed()` — call it at the top of any spec file that uses `TestBed`
 - **Pattern**: pure function tests need no setup; component tests import `initTestBed` from `../../test-setup`
 - **Run**: `npm test` or `cd projects/core && npx vitest run`
+- **e2e**: `npm run e2e` (Playwright, serves the docs app). Import `test` from `e2e/fixtures.ts`, which mocks the external API used by the examples
 
 ## Key architecture notes
 
