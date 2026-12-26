@@ -13,6 +13,7 @@
     "build:mcp": "cd tools/mcp-server && npm ci && npm run build",
     "test:mcp": "cd tools/mcp-server && npm test",
     "lint": "ng lint --fix --force",
+    "pree2e": "node scripts/generate-sources.mjs",
     "e2e": "playwright test",
     "commit": "git-cz",
     "semantic-release": "semantic-release && npm run build",
