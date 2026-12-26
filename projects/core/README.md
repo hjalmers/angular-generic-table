@@ -124,7 +124,3 @@ with `ng serve docs`, or browse the source under `projects/docs/src/app/examples
 
 Found a bug or have a feature request? Create an
 [issue over at github](https://github.com/hjalmers/angular-generic-table/issues).
-
-## Sponsored by
-
-Angular Generic Table is sponsored by [Swimbird](https://www.swimbird.com/) - Portfolio Management.
